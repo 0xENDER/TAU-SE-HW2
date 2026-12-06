@@ -248,8 +248,27 @@ public class BigramModel {
      * @post: if sentence is probable, according to the model, $ret = true, else, $ret = false
      */
     public boolean isLegalSentence(String sentence) { // Question 5
-        // TODO: implement
-        return false;
+        String[] words = sentence.split(" ");
+        if (words.length == 1) {
+            return "".equals(words[0]) || // An empty sentence is legal
+                getWordIndex(words[0]) != ELEMENT_NOT_FOUND; // A one-word sentence if legal iif it exists in the vocab.
+        }
+
+        // Look for non-existing consecutive pairwise combinations
+        int prevWordIndex = getWordIndex(words[0]);
+        if (prevWordIndex == ELEMENT_NOT_FOUND) {
+            return false;
+        }
+        for (int i = 1; i < words.length; i++) {
+            int currentWordIndex = getWordIndex(words[i]);
+            if (currentWordIndex == ELEMENT_NOT_FOUND ||
+                mBigramCounts[prevWordIndex][currentWordIndex] == 0) {
+                return false;
+            }
+
+            prevWordIndex = currentWordIndex;
+        }
+        return true;
     }
 
     ///////////////////////////////////////////////////////////////////////////
