@@ -82,6 +82,10 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
+        if (fileName == null) {
+            return null;
+        }
+
         File inputFile = new File(fileName);
         BufferedReader bufferedReader = new BufferedReader(new FileReader(inputFile)); 
 
@@ -119,6 +123,10 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
+        if (vocabulary == null || fileName == null) {
+            return null;
+        }
+
         File inputFile = new File(fileName);
         BufferedReader bufferedReader = new BufferedReader(new FileReader(inputFile)); 
 
