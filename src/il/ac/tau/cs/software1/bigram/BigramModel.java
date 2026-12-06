@@ -126,28 +126,19 @@ public class BigramModel {
 
         // Read the file (line by line)
         String line;
-        int prevWordIndex = ELEMENT_NOT_FOUND;
+        int prevWordIndex;
         while ((line = bufferedReader.readLine()) != null) {
             String[] dirty = line.trim().split("\\s+"); // We can safely ignore whitespace padding
+            prevWordIndex = ELEMENT_NOT_FOUND; // Treat new lines as virtual words
             for (String potentialWord : dirty) {
-                // Collect normalised words
-                if ((potentialWord = normalizeWord(potentialWord)) != null) {
-                    // Skip unrecognised tokens
-                    int currentWordIndex = findIndex(vocabulary, potentialWord);
-                    if (currentWordIndex == ELEMENT_NOT_FOUND) {
-                        prevWordIndex = ELEMENT_NOT_FOUND; // Prevent erroneous counting!
-                        continue;
-                    }
-                    // Skip over unknown combinations
-                    if (prevWordIndex == ELEMENT_NOT_FOUND) {
-                        prevWordIndex = currentWordIndex;
-                        continue; // Prevent erroneous counting!
-                    }
+                int currentWordIndex = findIndex(vocabulary, normalizeWord(potentialWord));
 
-                    // Update data
+                // Count valid pairs only!
+                if (prevWordIndex != ELEMENT_NOT_FOUND && currentWordIndex != ELEMENT_NOT_FOUND) {
                     ++counts[prevWordIndex][currentWordIndex];
-                    prevWordIndex = currentWordIndex;
                 }
+
+                prevWordIndex = currentWordIndex;
             }
         }
         bufferedReader.close();
