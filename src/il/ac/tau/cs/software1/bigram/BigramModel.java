@@ -198,7 +198,47 @@ public class BigramModel {
      * @pre: fileName is a legal file path
      */
     public void loadModel(String fileName) throws IOException { // Question 4
-        // TODO: implement
+        // Construct dest. paths
+        String vocabDest = fileName + VOC_FILE_SUFFIX,
+            countsDest = fileName + COUNTS_FILE_SUFFIX;
+
+        // Reserve files & writers
+        File vocabFile = new File(vocabDest),
+            countsFile = new File(countsDest);
+        BufferedReader vocabBufferedReader = new BufferedReader(new FileReader(vocabFile)),
+            countsBufferedReader = new BufferedReader(new FileReader(countsFile));
+
+        // Aquire vocab length
+        // (Assuming a valid format!)
+        int length = Integer.parseInt(vocabBufferedReader.readLine().split(" ")[0]);
+
+        // Output
+        String[] vocab = new String[length];
+        int[][] counts = new int[length][length];
+
+        // Read vocab archive
+        // (Only reading token lines now!)
+        String line;
+        while ((line = vocabBufferedReader.readLine()) != null) {
+            // Exctract data
+            // (No ordinal validation)
+            String[] data = line.split(",", 2); // Limit splitting to the first comma!
+            vocab[Integer.parseInt(data[0])] = data[1];
+        }
+        vocabBufferedReader.close();
+
+        // Read counts archive
+        while ((line = countsBufferedReader.readLine()) != null) {
+            // Exctract data
+            String[] data = line.split(",|:");
+            counts[Integer.parseInt(data[0])][Integer.parseInt(data[1])]
+                = Integer.parseInt(data[2]);
+        }
+        countsBufferedReader.close();
+
+        // Replace internal module
+        mVocabulary = vocab;
+        mBigramCounts = counts;
     }
 
     /*
