@@ -1,5 +1,8 @@
 package il.ac.tau.cs.software1.bigram;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
 import java.io.IOException;
 import java.util.Locale;
 
@@ -79,8 +82,36 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
-        // TODO: implement
-        return null;
+        File inputFile = new File(fileName);
+        BufferedReader bufferedReader = new BufferedReader(new FileReader(inputFile)); 
+
+        String[] vocab = new String[MAX_VOCABULARY_SIZE];
+        int count = 0;
+
+        // Read the file (line by line)
+        String line;
+        boolean allowCollection = true;
+        while ((line = bufferedReader.readLine()) != null && allowCollection) {
+            String[] dirty = line.trim().split("\\s+"); // We can safely ignore whitespace padding
+            for (String potentialWord : dirty) {
+                // Collect normalised words
+                if ((potentialWord = normalizeWord(potentialWord)) != null && findIndex(vocab, potentialWord) == ELEMENT_NOT_FOUND) {
+                    vocab[count++] = potentialWord;
+                    if (count >= MAX_VOCABULARY_SIZE) {
+                        allowCollection = false;
+                        break; // Exit internal loop
+                    }
+                }
+            }
+        }
+        bufferedReader.close();
+
+        // Trim the vocabulary
+        String[] finalVocab = new String[count];
+        for (int i = 0; i < count; i++) {
+            finalVocab[i] = vocab[i];
+        }
+        return finalVocab;
     }
 
     /*
@@ -88,8 +119,40 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
-        // TODO: implement
-        return null;
+        File inputFile = new File(fileName);
+        BufferedReader bufferedReader = new BufferedReader(new FileReader(inputFile)); 
+
+        int[][] counts = new int[vocabulary.length][vocabulary.length];
+
+        // Read the file (line by line)
+        String line;
+        int prevWordIndex = ELEMENT_NOT_FOUND;
+        while ((line = bufferedReader.readLine()) != null) {
+            String[] dirty = line.trim().split("\\s+"); // We can safely ignore whitespace padding
+            for (String potentialWord : dirty) {
+                // Collect normalised words
+                if ((potentialWord = normalizeWord(potentialWord)) != null) {
+                    // Skip unrecognised tokens
+                    int currentWordIndex = findIndex(vocabulary, potentialWord);
+                    if (currentWordIndex == ELEMENT_NOT_FOUND) {
+                        prevWordIndex = ELEMENT_NOT_FOUND; // Prevent erroneous counting!
+                        continue;
+                    }
+                    // Skip over unknown combinations
+                    if (prevWordIndex == ELEMENT_NOT_FOUND) {
+                        prevWordIndex = currentWordIndex;
+                        continue; // Prevent erroneous counting!
+                    }
+
+                    // Update data
+                    ++counts[prevWordIndex][currentWordIndex];
+                    prevWordIndex = currentWordIndex;
+                }
+            }
+        }
+        bufferedReader.close();
+
+        return counts;
     }
 
     /*
