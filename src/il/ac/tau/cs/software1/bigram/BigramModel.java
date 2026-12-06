@@ -1,9 +1,12 @@
 package il.ac.tau.cs.software1.bigram;
 
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.util.Locale;
 
 public class BigramModel {
@@ -159,7 +162,36 @@ public class BigramModel {
      * @pre: fileName is a legal file path
      */
     public void saveModel(String fileName) throws IOException { // Question 3
-        // TODO: implement
+        // Construct dest. paths
+        String vocabDest = fileName + VOC_FILE_SUFFIX,
+            countsDest = fileName + COUNTS_FILE_SUFFIX;
+
+        // Reserve files & writers
+        File vocabFile = new File(vocabDest),
+            countsFile = new File(countsDest);
+        BufferedWriter vocabBufferedWriter = new BufferedWriter(new FileWriter(vocabFile)),
+            countsBufferedWriter = new BufferedWriter(new FileWriter(countsFile));
+
+        // Print-like support
+        PrintWriter vocabPrint = new PrintWriter(vocabBufferedWriter),
+            countsPrint = new PrintWriter(countsBufferedWriter);
+
+        // Construct vocab archive
+        vocabPrint.format("%d words%n", mVocabulary.length);
+        for (int i = 0; i < mVocabulary.length; i++) {
+            vocabPrint.format("%d,%s%n", i, mVocabulary[i]);
+        }
+        vocabPrint.close();
+
+        // Construct counts archive
+        for (int i = 0; i < mBigramCounts.length; i++) {
+            for (int j = 0; j < mBigramCounts[i].length; j++) {
+                if (mBigramCounts[i][j] != 0) {
+                    countsPrint.format("%d,%d:%d%n", i, j, mBigramCounts[i][j]);
+                }
+            }
+        }
+        countsPrint.close();
     }
 
     /*
