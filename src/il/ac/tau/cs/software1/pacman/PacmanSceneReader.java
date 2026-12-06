@@ -7,7 +7,7 @@ public class PacmanSceneReader {
 	// Notice that the inconsistency of the rendering (bonus-wise)
 	// starts from the line the player initially spawns in - 
 	// and specifically from the moment other items are rendered after the player.
-	// To combat this, we must render the play last!
+	// To combat this, we must render the player last!
 	private static PacmanGridComponent playerLoc = null;
 
 	public static List<PacmanGameObject> readScene(String filepath) {
