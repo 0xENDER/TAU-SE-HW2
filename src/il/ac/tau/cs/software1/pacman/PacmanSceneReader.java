@@ -4,6 +4,11 @@ import java.io.*;
 import java.util.*;
 
 public class PacmanSceneReader {
+	// Notice that the inconsistency of the rendering (bonus-wise)
+	// starts from the line the player initially spawns in - 
+	// and specifically from the moment other items are rendered after the player.
+	// To combat this, we must render the play last!
+	private static PacmanGridComponent playerLoc = null;
 
 	public static List<PacmanGameObject> readScene(String filepath) {
 		List<PacmanGameObject> objects = new ArrayList<>();
@@ -24,7 +29,10 @@ public class PacmanSceneReader {
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
-		
+
+		// Render the player last!
+		objects.add(PacmanObjectFactory.spawnPlayer(playerLoc));
+
 		return objects;
 	}
 	
@@ -39,7 +47,7 @@ public class PacmanSceneReader {
 		if (c == 'x')
 			objects.add(PacmanObjectFactory.spawnObstacle(location));
 		else if (c == 'P')
-			objects.add(PacmanObjectFactory.spawnPlayer(location));
+			playerLoc = location;
 		else if (c == '+')
 			objects.add(PacmanObjectFactory.spawnBonusDot(location));
 		
